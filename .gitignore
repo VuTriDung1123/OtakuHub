@@ -73,3 +73,29 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# IDE & Editor
+.vscode/
+
+# Environment & Secrets (NEVER commit real secrets)
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Keystores & Certificates
+*.jks
+*.p12
+*.pem
+*.key
+keystore.properties
+android/keystore.properties
+
+# Backend build, logs & local dev uploads
+backend/node_modules/
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/coverage/
+*.log
