@@ -9,6 +9,7 @@ import {
 } from 'lucide-react-native';
 import { PlaceholderScreen } from '../components/PlaceholderScreen';
 import { useAppTheme } from '../theme';
+import { ProfileNavigator } from './ProfileNavigator';
 import { MainTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -67,15 +68,6 @@ function ChatPlaceholder() {
   );
 }
 
-function ProfilePlaceholder() {
-  return (
-    <PlaceholderScreen
-      title="Trang cá nhân"
-      subtitle="Hồ sơ, bài đăng và nhật ký xem/đọc yêu thích."
-    />
-  );
-}
-
 export function MainTabNavigator() {
   const { colors } = useAppTheme();
 
@@ -120,7 +112,7 @@ export function MainTabNavigator() {
       />
       <Tab.Screen
         name="ProfileTab"
-        component={ProfilePlaceholder}
+        component={ProfileNavigator}
         options={{ title: 'Profile', tabBarIcon: renderProfileIcon }}
       />
     </Tab.Navigator>
