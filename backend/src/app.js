@@ -8,6 +8,7 @@ import { apiRateLimiter } from './middlewares/rateLimiters.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import commentsRoutes from './modules/posts/comments.routes.js';
 import postsRoutes from './modules/posts/posts.routes.js';
+import trackerRoutes from './modules/tracker/tracker.routes.js';
 import uploadRoutes from './modules/uploads/upload.routes.js';
 import usersRoutes from './modules/users/users.routes.js';
 
@@ -63,6 +64,7 @@ export function createApp() {
   app.use('/api/uploads', uploadRoutes);
   app.use('/api/posts', postsRoutes);
   app.use('/api/comments', commentsRoutes);
+  app.use('/api/tracker', trackerRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

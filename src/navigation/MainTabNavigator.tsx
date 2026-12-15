@@ -9,6 +9,7 @@ import {
 } from 'lucide-react-native';
 import { PlaceholderScreen } from '../components/PlaceholderScreen';
 import { useAppTheme } from '../theme';
+import { ExploreNavigator } from './ExploreNavigator';
 import { FeedNavigator } from './FeedNavigator';
 import { ProfileNavigator } from './ProfileNavigator';
 import { MainTabParamList } from './types';
@@ -32,15 +33,6 @@ const renderChatIcon = ({ color, size }: TabIconProps) => (
 const renderProfileIcon = ({ color, size }: TabIconProps) => (
   <UserRound color={color} size={size} />
 );
-
-function ExplorePlaceholder() {
-  return (
-    <PlaceholderScreen
-      title="Khám phá Anime & Manga"
-      subtitle="Dữ liệu Jikan API v4 & Nhật ký cá nhân."
-    />
-  );
-}
 
 function WikiPlaceholder() {
   return (
@@ -89,7 +81,7 @@ export function MainTabNavigator() {
       />
       <Tab.Screen
         name="ExploreTab"
-        component={ExplorePlaceholder}
+        component={ExploreNavigator}
         options={{ title: 'Explore', tabBarIcon: renderExploreIcon }}
       />
       <Tab.Screen
