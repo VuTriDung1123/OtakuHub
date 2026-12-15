@@ -4,18 +4,10 @@ import { PlaceholderScreen } from '../components/PlaceholderScreen';
 import { EditProfileScreen } from '../features/profile/screens/EditProfileScreen';
 import { ProfileScreen } from '../features/profile/screens/ProfileScreen';
 import { SettingsScreen } from '../features/profile/screens/SettingsScreen';
+import { PostDetailScreen } from '../features/social/screens/PostDetailScreen';
 import { ProfileStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<ProfileStackParamList>();
-
-function PostDetailStub() {
-  return (
-    <PlaceholderScreen
-      title="Chi tiết bài viết"
-      subtitle="Sẽ được kích hoạt đầy đủ ở Giai đoạn 3."
-    />
-  );
-}
 
 function ReadingLogStub() {
   return (
@@ -32,7 +24,10 @@ export function ProfileNavigator() {
       <Stack.Screen name="ProfileHome" component={ProfileScreen} />
       <Stack.Screen name="EditProfile" component={EditProfileScreen} />
       <Stack.Screen name="Settings" component={SettingsScreen} />
-      <Stack.Screen name="PostDetail" component={PostDetailStub} />
+      <Stack.Screen
+        name="PostDetail"
+        component={PostDetailScreen as React.ComponentType<any>}
+      />
       <Stack.Screen name="ReadingLog" component={ReadingLogStub} />
     </Stack.Navigator>
   );

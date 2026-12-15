@@ -6,6 +6,8 @@ import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import { apiRateLimiter } from './middlewares/rateLimiters.js';
 import authRoutes from './modules/auth/auth.routes.js';
+import commentsRoutes from './modules/posts/comments.routes.js';
+import postsRoutes from './modules/posts/posts.routes.js';
 import uploadRoutes from './modules/uploads/upload.routes.js';
 import usersRoutes from './modules/users/users.routes.js';
 
@@ -59,6 +61,8 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/users', usersRoutes);
   app.use('/api/uploads', uploadRoutes);
+  app.use('/api/posts', postsRoutes);
+  app.use('/api/comments', commentsRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

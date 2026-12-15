@@ -9,6 +9,7 @@ import {
 } from 'lucide-react-native';
 import { PlaceholderScreen } from '../components/PlaceholderScreen';
 import { useAppTheme } from '../theme';
+import { FeedNavigator } from './FeedNavigator';
 import { ProfileNavigator } from './ProfileNavigator';
 import { MainTabParamList } from './types';
 
@@ -31,15 +32,6 @@ const renderChatIcon = ({ color, size }: TabIconProps) => (
 const renderProfileIcon = ({ color, size }: TabIconProps) => (
   <UserRound color={color} size={size} />
 );
-
-function FeedPlaceholder() {
-  return (
-    <PlaceholderScreen
-      title="Bảng tin"
-      subtitle="Mạng xã hội cộng đồng 2D đang sẵn sàng."
-    />
-  );
-}
 
 function ExplorePlaceholder() {
   return (
@@ -92,7 +84,7 @@ export function MainTabNavigator() {
       }}>
       <Tab.Screen
         name="FeedTab"
-        component={FeedPlaceholder}
+        component={FeedNavigator}
         options={{ title: 'Feed', tabBarIcon: renderFeedIcon }}
       />
       <Tab.Screen
