@@ -1,97 +1,117 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Otaku Hub — Mạng Xã Hội Giải Trí & Tiện Ích Cộng Đồng 2D
 
-# Getting Started
+Ứng dụng di động đa nền tảng (React Native CLI + TypeScript) kết hợp Backend Node.js + Express + Prisma + PostgreSQL + Socket.IO, thiết kế theo chủ đề **Kawaii / Sakura Pastel** (hỗ trợ giao diện tối **Yami Kawaii**).
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Tính năng chính
 
-## Step 1: Start Metro
+- **Xác thực & Hồ sơ (Module 0):** Đăng ký/đăng nhập JWT có **Refresh Token Rotation** & phát hiện tái sử dụng token, lưu token mã hóa bằng **Keychain/Keystore**, chỉnh sửa ảnh đại diện/ảnh bìa/tiểu sử/sở thích, chuyển đổi chế độ **Sakura Pastel ↔ Yami Kawaii**.
+- **Mạng Xã Hội (Module 1):** Bảng tin phân trang cursor cuộn vô tận, lọc 5 chủ đề (`Review Anime`, `Gacha Flex`, `Manga / LN`, `Fanart`, `Thảo luận`), đăng/sửa/xóa bài viết kèm tối đa 4 hình ảnh (upload Cloudinary qua kiểm tra magic-bytes + xóa EXIF), **Optimistic Like**, bình luận.
+- **Trò chuyện Thời gian thực (Module 2):** Chat 1-1 và phòng chat nhóm bằng **Socket.IO** xác thực JWT handshake & kiểm tra thành viên mọi sự kiện, phân trang ngược lịch sử tin nhắn, gửi ảnh, trạng thái **Online/Offline** và **"Đang nhập..."**.
+- **Gacha Wiki (Module 3):** Tra cứu nhân vật, bộ lọc đa tiêu chí (Độ hiếm, Hệ/Đường đua, Vũ khí/Vận Mệnh), bảng chỉ số và kỹ năng chi tiết cho 3 tựa game:
+  1. **Arknights: Endfield**
+  2. **Uma Musume: Pretty Derby**
+  3. **Honkai: Star Rail**
+  - Có sẵn script `npm run seed:gacha` và `npm run sync:gacha` (kiểm duyệt Zod + chống SSRF).
+- **Khám phá Anime/Manga & Nhật ký Cá nhân (Module 4):** Tích hợp **Jikan API v4** (Seasonal Anime, Top Anime, Top Manga, Light Novel nổi bật, tìm kiếm Debounce 500ms, xử lý HTTP 429 mượt mà) và lưu nhật ký xem/đọc trên PostgreSQL với nút **+1 nhanh**, chấm điểm 1–10 và ghi chú.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+---
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## Cấu trúc Dự án
 
-```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
+```text
+OtakuHub/
+├── android/ & ios/             # Native React Native CLI
+├── src/                        # Frontend TypeScript (Feature-Based)
+│   ├── config/                 # env.ts (chỉ nạp biến công khai OTAKUHUB_*)
+│   ├── theme/                  # colors.ts (Sakura Pastel & Yami Kawaii), typography.ts, spacing.ts
+│   ├── components/             # SakuraButton, SakuraInput, Avatar, Card, Badge, SkeletonLoader...
+│   ├── navigation/             # RootNavigator, AuthNavigator, MainTabNavigator + 5 Stack
+│   ├── services/               # axiosClient, tokenStorage (Keychain), jikanClient, socketService...
+│   ├── store/                  # useAuthStore, useThemeStore, usePresenceStore
+│   ├── utils/                  # constants, formatDate, validators, imagePicker
+│   └── features/               # auth, social, chat, gacha, anime, manga, profile
+└── backend/                    # Backend Node.js ESM (.js) + Express + Prisma + Socket.IO
+    ├── prisma/                 # schema.prisma (12 bảng), migrations/, seed-gacha.js
+    ├── scripts/                # sync-gacha.js
+    ├── src/                    # config/, middlewares/, modules/, sockets/, app.js, server.js
+    ├── tests/                  # Bộ kiểm thử bảo mật, API, Socket.IO & E2E
+    └── docker-compose.yml      # PostgreSQL 16 (bind 127.0.0.1)
 ```
 
-## Step 2: Build and run your app
+---
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## Hướng dẫn Cài đặt & Chạy Dự án
 
-### Android
+### 1. Khởi chạy PostgreSQL & Backend
 
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+```bash
+cd backend
+npm install
 ```
 
-### iOS
+1. Sao chép `backend/.env.example` thành `backend/.env` và điền thông tin:
+   - Đặt `POSTGRES_PASSWORD`, `JWT_ACCESS_SECRET` (≥ 32 ký tự), `JWT_REFRESH_SECRET` (≥ 32 ký tự).
+   - Điền thông tin Cloudinary (`CLOUDINARY_CLOUD_NAME=dfhzav3gf`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`). Nếu tạm để trống API Key/Secret khi dev, Backend tự động fallback sang lưu ảnh `.webp` cục bộ trong `backend/uploads/`.
+2. Chạy PostgreSQL bằng Docker Compose (hoặc trỏ `DATABASE_URL` về PostgreSQL cục bộ):
+   ```bash
+   docker compose up -d
+   ```
+3. Chạy Migration tạo 12 bảng và nạp dữ liệu Gacha Wiki:
+   ```bash
+   npm run prisma:migrate:deploy
+   npm run seed:gacha
+   ```
+4. Khởi động Backend API + Socket.IO:
+   ```bash
+   npm run dev
+   ```
+   Kiểm tra nhanh tại `http://127.0.0.1:4000/api/health`.
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+### 2. Khởi chạy Ứng dụng Mobile (React Native Android)
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
+```bash
+# Tại thư mục gốc OtakuHub/
+npm install
 ```
 
-Then, and every time you update your native dependencies, run:
+1. Sao chép `.env.example` thành `.env`:
+   - **Android Emulator:** `OTAKUHUB_API_BASE_URL=http://10.0.2.2:4000/api` và `OTAKUHUB_SOCKET_URL=http://10.0.2.2:4000`
+   - **Điện thoại Android thật qua USB:** chạy `adb reverse tcp:4000 tcp:4000` rồi đặt `http://127.0.0.1:4000/api` và `http://127.0.0.1:4000` (hoặc dùng IP LAN máy tính).
+2. Chạy Metro & build lên Android:
+   ```bash
+   npm start
+   # Ở terminal khác:
+   npm run android
+   ```
 
-```sh
-bundle exec pod install
+---
+
+## Kiểm thử (Testing)
+
+```bash
+# Frontend (TypeScript + ESLint + Jest)
+npx tsc --noEmit
+npm run lint
+npm test -- --watchAll=false
+
+# Backend (Unit + Security + Socket.IO + DB E2E khi PostgreSQL đang bật)
+cd backend
+npm test
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+---
 
-```sh
-# Using npm
-npm run ios
+## Đóng gói Android Release `.apk` An toàn
 
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+1. Tạo keystore Release riêng (tuyệt đối không dùng `debug.keystore` và không commit lên Git):
+   ```bash
+   keytool -genkeypair -v -storetype PKCS12 -keystore android/app/otakuhub-release.keystore -alias otakuhub -keyalg RSA -keysize 2048 -validity 10000
+   ```
+2. Sao chép `android/keystore.properties.example` thành `android/keystore.properties` và điền mật khẩu keystore.
+3. Cập nhật `.env` sang địa chỉ API **HTTPS** thực tế (bản Release tự động chặn HTTP cleartext qua `network_security_config.xml`).
+4. Biên dịch APK Release (đã bật ProGuard/R8 & shrinkResources):
+   ```bash
+   cd android
+   .\gradlew.bat assembleRelease
+   ```
+   File APK nằm tại `android/app/build/outputs/apk/release/app-release.apk`.
