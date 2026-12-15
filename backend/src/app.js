@@ -6,6 +6,7 @@ import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import { apiRateLimiter } from './middlewares/rateLimiters.js';
 import authRoutes from './modules/auth/auth.routes.js';
+import gachaRoutes from './modules/gacha/gacha.routes.js';
 import commentsRoutes from './modules/posts/comments.routes.js';
 import postsRoutes from './modules/posts/posts.routes.js';
 import trackerRoutes from './modules/tracker/tracker.routes.js';
@@ -65,6 +66,7 @@ export function createApp() {
   app.use('/api/posts', postsRoutes);
   app.use('/api/comments', commentsRoutes);
   app.use('/api/tracker', trackerRoutes);
+  app.use('/api/wiki', gachaRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

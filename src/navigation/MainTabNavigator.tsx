@@ -12,6 +12,7 @@ import { useAppTheme } from '../theme';
 import { ExploreNavigator } from './ExploreNavigator';
 import { FeedNavigator } from './FeedNavigator';
 import { ProfileNavigator } from './ProfileNavigator';
+import { WikiNavigator } from './WikiNavigator';
 import { MainTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -33,15 +34,6 @@ const renderChatIcon = ({ color, size }: TabIconProps) => (
 const renderProfileIcon = ({ color, size }: TabIconProps) => (
   <UserRound color={color} size={size} />
 );
-
-function WikiPlaceholder() {
-  return (
-    <PlaceholderScreen
-      title="Gacha Wiki"
-      subtitle="Arknights: Endfield, Uma Musume & Honkai: Star Rail."
-    />
-  );
-}
 
 function ChatPlaceholder() {
   return (
@@ -86,7 +78,7 @@ export function MainTabNavigator() {
       />
       <Tab.Screen
         name="WikiTab"
-        component={WikiPlaceholder}
+        component={WikiNavigator}
         options={{ title: 'Wiki', tabBarIcon: renderWikiIcon }}
       />
       <Tab.Screen
