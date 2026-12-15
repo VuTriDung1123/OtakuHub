@@ -7,13 +7,13 @@ import {
   Swords,
   UserRound,
 } from 'lucide-react-native';
-import { PlaceholderScreen } from '../components/PlaceholderScreen';
 import { useAppTheme } from '../theme';
+import { ChatNavigator } from './ChatNavigator';
 import { ExploreNavigator } from './ExploreNavigator';
 import { FeedNavigator } from './FeedNavigator';
 import { ProfileNavigator } from './ProfileNavigator';
-import { WikiNavigator } from './WikiNavigator';
 import { MainTabParamList } from './types';
+import { WikiNavigator } from './WikiNavigator';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -34,15 +34,6 @@ const renderChatIcon = ({ color, size }: TabIconProps) => (
 const renderProfileIcon = ({ color, size }: TabIconProps) => (
   <UserRound color={color} size={size} />
 );
-
-function ChatPlaceholder() {
-  return (
-    <PlaceholderScreen
-      title="Trò chuyện"
-      subtitle="Hội thoại 1-1 và phòng chat nhóm thời gian thực."
-    />
-  );
-}
 
 export function MainTabNavigator() {
   const { colors } = useAppTheme();
@@ -83,7 +74,7 @@ export function MainTabNavigator() {
       />
       <Tab.Screen
         name="ChatTab"
-        component={ChatPlaceholder}
+        component={ChatNavigator}
         options={{ title: 'Chat', tabBarIcon: renderChatIcon }}
       />
       <Tab.Screen
